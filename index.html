@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Lab 7 - A-Frame Geolocation (Unique Output)</title>
+
+  <!-- A-Frame CDN -->
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+</head>
+
+<body>
+<h3 id="location">Detecting your location...</h3>
+
+<a-scene>
+  <!-- Box -->
+  <a-box id="box"
+         position="0 1 -4"
+         depth="1"
+         height="1"
+         width="1"
+         color="#ff4c4c"
+         visible="false">
+  </a-box>
+
+  <!-- Sphere -->
+  <a-sphere id="sphere"
+            position="2 1.2 -4"
+            radius="0.6"
+            color="#4cff4c"
+            visible="false">
+  </a-sphere>
+
+  <!-- Tetrahedron -->
+  <a-tetrahedron id="tetra"
+                 position="-2 1 -4"
+                 radius="0.9"
+                 color="#4c4cff"
+                 visible="false">
+  </a-tetrahedron>
+
+  <a-camera></a-camera>
+</a-scene>
+
+<script>
+const locations = [
+  { id: "box", lat: 12.9053, lon: 77.5630 },
+  { id: "sphere", lat: 12.9020, lon: 77.5600 },
+  { id: "tetra", lat: 12.9100, lon: 77.5700 }
+];
+
+navigator.geolocation.getCurrentPosition(
+  (position) => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+
+    document.getElementById("location").innerText =
+      `Latitude: ${lat} | Longitude: ${lon}`;
+
+    let nearest = locations[0];
+    let minDist = Infinity;
+
+    locations.forEach(loc => {
+      const dist = Math.abs(lat - loc.lat) + Math.abs(lon - loc.lon);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = loc;
+      }
+    });
+
+    document.getElementById(nearest.id)
+      .setAttribute("visible", true);
+  },
+  (error) => {
+    document.getElementById("location").innerText =
+      "Location error: " + error.message;
+  },
+  { enableHighAccuracy: true }
+);
+</script>
+
+</body>
+</html>
